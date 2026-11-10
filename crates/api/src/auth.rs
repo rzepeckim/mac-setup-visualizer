@@ -23,8 +23,8 @@ pub fn hash_password(password: &str) -> Result<String, AppError> {
 }
 
 pub fn verify_password(hash: &str, password: &str) -> Result<(), AppError> {
-    let parsed_hash =
-        PasswordHash::new(hash).map_err(|_| AppError::Unauthorized("invalid credentials".into()))?;
+    let parsed_hash = PasswordHash::new(hash)
+        .map_err(|_| AppError::Unauthorized("invalid credentials".into()))?;
     Argon2::default()
         .verify_password(password.as_bytes(), &parsed_hash)
         .map_err(|_| AppError::Unauthorized("invalid credentials".into()))
@@ -147,6 +147,24 @@ impl FromRequestParts<PgPool> for ApiTokenUser {
         .await?
         .ok_or_else(|| AppError::Unauthorized("invalid api token".into()))?;
 
-        Ok(ApiTokenUser { user_id: row.user_id })
+        Ok(ApiTokenUser {
+            user_id: row.user_id,
+        })
+    }
+}
+
+/// Ingest accepts both CLI api tokens and web sessions.
+#[derive(Debug, Clone, Copy)]
+pub struct IngestUser(pub Uuid);
+
+impl FromRequestParts<PgPool> for IngestUser {
+    type Rejection = AppError;
+
+    async fn from_request_parts(parts: &mut Parts, pool: &PgPool) -> Result<Self, Self::Rejection> {
+        if let Ok(user) = ApiTokenUser::from_request_parts(parts, pool).await {
+            return Ok(IngestUser(user.user_id));
+        }
+        let user = AuthUser::from_request_parts(parts, pool).await?;
+        Ok(IngestUser(user.id))
     }
 }
