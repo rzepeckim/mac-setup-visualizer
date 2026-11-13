@@ -1,7 +1,9 @@
 pub mod auth;
+pub mod battle;
 pub mod config;
 pub mod error;
 pub mod routes;
+pub mod slug;
 
 use axum::{
     extract::State,
@@ -25,6 +27,13 @@ pub fn app(pool: PgPool) -> Router {
         )
         .route("/api/tokens/verify", get(routes::tokens::verify_token))
         .route("/api/tokens/{id}", delete(routes::tokens::delete_token))
+        .route("/api/stacks", post(routes::stacks::create_stack))
+        .route("/api/stacks/mine", get(routes::stacks::list_mine))
+        .route(
+            "/api/stacks/{slug}",
+            get(routes::stacks::get_stack).delete(routes::stacks::delete_stack),
+        )
+        .route("/api/battles", post(routes::battles::create_battle))
         .with_state(pool)
 }
 
