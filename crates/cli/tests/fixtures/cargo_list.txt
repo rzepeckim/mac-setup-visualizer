@@ -1,0 +1,8 @@
+cargo-edit v0.13.0:
+    cargo-add
+    cargo-rm
+ripgrep v14.1.1 (/Users/dev/src/ripgrep):
+    rg
+sqlx-cli v0.8.2:
+    cargo-sqlx
+    sqlx

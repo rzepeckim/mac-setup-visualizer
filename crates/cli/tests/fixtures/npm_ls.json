@@ -1,0 +1,9 @@
+{
+  "name": "lib",
+  "dependencies": {
+    "corepack": { "version": "0.30.0", "overridden": false },
+    "npm": { "version": "10.9.0", "overridden": false },
+    "pnpm": { "version": "9.14.2", "overridden": false },
+    "typescript": { "version": "5.7.2", "overridden": false }
+  }
+}
