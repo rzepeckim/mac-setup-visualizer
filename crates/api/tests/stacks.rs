@@ -280,6 +280,18 @@ async fn battle_uses_stored_stacks_and_persists_result(pool: PgPool) {
     assert_eq!(body["score"]["challenger"], 3);
     assert_eq!(body["score"]["opponent"], 0);
 
+    let uri = format!("/api/battles/{}", body["id"].as_str().unwrap());
+    let (status, stored) = send(&app, plain_request("GET", &uri, None)).await;
+    assert_eq!(status, StatusCode::OK, "{stored}");
+    assert_eq!(stored["challenger"], strong);
+    assert_eq!(stored["winner"], strong);
+    let (status, _) = send(
+        &app,
+        plain_request("GET", "/api/battles/00000000-0000-0000-0000-000000000000", None),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
     let (winner_slug, score): (String, Value) = sqlx::query_as(
         "SELECT w.slug, b.score FROM stack_battles b JOIN tech_stacks w ON w.id = b.winner_stack_id",
     )

@@ -3,7 +3,12 @@ use crate::{
     battle::{compare, Profile},
     error::AppError,
 };
-use axum::{extract::State, http::StatusCode, response::IntoResponse, Json};
+use axum::{
+    extract::{Path, State},
+    http::StatusCode,
+    response::IntoResponse,
+    Json,
+};
 use serde_json::Value;
 use shared::{BattleRequest, BattleResponse, ItemCategory, Side};
 use sqlx::{FromRow, PgPool};
@@ -92,4 +97,42 @@ pub async fn create_battle(
             created_at: row.created_at,
         }),
     ))
+}
+
+#[derive(FromRow)]
+struct StoredBattle {
+    id: Uuid,
+    challenger: String,
+    opponent: String,
+    winner: Option<String>,
+    score: Value,
+    created_at: chrono::DateTime<chrono::Utc>,
+}
+
+pub async fn get_battle(
+    State(pool): State<PgPool>,
+    Path(id): Path<Uuid>,
+) -> Result<impl IntoResponse, AppError> {
+    let row = sqlx::query_as::<_, StoredBattle>(
+        "SELECT b.id, c.slug AS challenger, o.slug AS opponent, w.slug AS winner, b.score, b.created_at \
+         FROM stack_battles b \
+         JOIN tech_stacks c ON c.id = b.challenger_stack_id \
+         JOIN tech_stacks o ON o.id = b.opponent_stack_id \
+         LEFT JOIN tech_stacks w ON w.id = b.winner_stack_id \
+         WHERE b.id = $1",
+    )
+    .bind(id)
+    .fetch_optional(&pool)
+    .await?
+    .ok_or_else(|| AppError::NotFound("battle not found".into()))?;
+
+    let score = serde_json::from_value(row.score).map_err(|e| AppError::Internal(e.to_string()))?;
+    Ok(Json(BattleResponse {
+        id: row.id,
+        challenger: row.challenger,
+        opponent: row.opponent,
+        winner: row.winner,
+        score,
+        created_at: row.created_at,
+    }))
 }

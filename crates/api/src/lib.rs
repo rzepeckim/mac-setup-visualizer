@@ -34,6 +34,7 @@ pub fn app(pool: PgPool) -> Router {
             get(routes::stacks::get_stack).delete(routes::stacks::delete_stack),
         )
         .route("/api/battles", post(routes::battles::create_battle))
+        .route("/api/battles/{id}", get(routes::battles::get_battle))
         .with_state(pool)
 }
 
