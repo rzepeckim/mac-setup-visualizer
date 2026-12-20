@@ -14,6 +14,32 @@ export interface StackSummary {
   created_at: string
 }
 
+export type Category = 'gui_app' | 'cli_tool' | 'framework' | 'language'
+
+export interface Item {
+  name: string
+  category: Category
+  source: string
+  version: string | null
+  install_path: string | null
+}
+
+export interface StackDetail extends StackSummary {
+  items: Partial<Record<Category, Item[]>>
+}
+
+export interface BattleResult {
+  id: string
+  challenger: string
+  opponent: string
+  winner: string | null
+  score: {
+    challenger: number
+    opponent: number
+    rounds: { metric: string; challenger: number; opponent: number }[]
+  }
+}
+
 export interface TokenItem {
   id: string
   name: string
@@ -72,6 +98,9 @@ export const api = {
   myStacks: () => request<StackSummary[]>('/stacks/mine'),
   deleteStack: (slug: string) =>
     request<void>(`/stacks/${encodeURIComponent(slug)}`, { method: 'DELETE' }),
+  stack: (slug: string) => request<StackDetail>(`/stacks/${encodeURIComponent(slug)}`),
+  battle: (challenger: string, opponent: string) =>
+    request<BattleResult>('/battles', { method: 'POST', ...json({ challenger, opponent }) }),
   tokens: () => request<TokenItem[]>('/tokens'),
   createToken: (name: string) =>
     request<CreatedToken>('/tokens', { method: 'POST', ...json({ name }) }),
