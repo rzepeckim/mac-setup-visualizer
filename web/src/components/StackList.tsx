@@ -17,7 +17,7 @@ export default function StackList({
       {stacks.map((s) => (
         <li key={s.slug} className="flex items-center justify-between gap-4 p-3">
           <div>
-            <Link to={`/s/${s.slug}`} className="font-medium underline">
+            <Link to={`/stack/${s.slug}`} className="font-medium underline">
               {s.nickname}
             </Link>
             <p className="text-xs text-neutral-500">

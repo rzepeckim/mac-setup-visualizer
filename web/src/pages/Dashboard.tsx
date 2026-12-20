@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import CodeBlock from '../components/CodeBlock'
 import StackList from '../components/StackList'
 import { buttonClass, inputClass } from '../components/AuthForm'
@@ -40,7 +41,10 @@ export default function Dashboard() {
 
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-4 py-10">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <div className="flex items-baseline justify-between">
+        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <Link to="/battle" className="text-sm underline">Stack battle</Link>
+      </div>
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Your stacks</h2>

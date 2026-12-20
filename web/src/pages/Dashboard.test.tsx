@@ -28,7 +28,7 @@ describe('Dashboard', () => {
     renderApp(<Dashboard />)
 
     const link = await screen.findByRole('link', { name: 'work-mbp' })
-    expect(link).toHaveAttribute('href', '/s/mbp-1a2b')
+    expect(link).toHaveAttribute('href', '/stack/mbp-1a2b')
     expect(screen.getByRole('link', { name: 'home-air' })).toBeInTheDocument()
   })
 
