@@ -104,7 +104,7 @@ fn sync(
         println!("  {:<10} {n}", label.as_str().unwrap_or_default());
     }
     let site = site_url.unwrap_or(api_url);
-    println!("{}/stacks/{}", site.trim_end_matches('/'), stack.slug);
+    println!("{}/stack/{}", site.trim_end_matches('/'), stack.slug);
     Ok(())
 }
 
