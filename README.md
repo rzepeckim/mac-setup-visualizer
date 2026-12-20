@@ -23,6 +23,22 @@ cargo run -p cli -- sync --token msv_... --nickname dev_john \
 
 `--dry-run` prints the payload as JSON without uploading it.
 
+## Install the CLI
+
+```sh
+cargo install --path crates/cli   # installs `msv` into ~/.cargo/bin
+```
+
+If `msv` is reported as "command not found", `~/.cargo/bin` is missing from `PATH`:
+
+```sh
+echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+msv --help
+```
+
+Without installing, use `cargo run -p cli -- sync ...` from the repo.
+
 ## Development
 
 ```sh
